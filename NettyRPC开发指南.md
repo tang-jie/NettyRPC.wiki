@@ -1,0 +1,164 @@
+# NettyRPC之HelloWorld！
+## 定义RPC服务端接口
+~~~~~~~~~~java
+package com.newlandframework.rpc.services;
+
+import com.newlandframework.rpc.services.pojo.Person;
+
+public interface PersonManage {
+    int save(Person p);
+
+    void query(Person p);
+
+    void check();
+
+    boolean checkAge(Person p);
+}
+~~~~~~~~~~
+## 实现RPC服务端接口
+~~~~~~~~~~java
+package com.newlandframework.rpc.services.impl;
+
+import com.newlandframework.rpc.services.PersonManage;
+import com.newlandframework.rpc.services.pojo.Person;
+
+public class PersonManageImpl implements PersonManage {
+    @Override
+    public int save(Person p) {
+        //your business logic code here!
+        System.out.println("person data[" + p + "] has save!");
+        return 0;
+    }
+
+    @Override
+    public void query(Person p) {
+        //your business logic code here!
+        System.out.println("person data[" + p + "] has query!");
+    }
+
+    @Override
+    public void check() {
+        throw new RuntimeException("person check fail!");
+    }
+
+    @Override
+    public boolean checkAge(Person p) {
+        if (p.getAge() < 18) {
+            throw new RuntimeException("person check age fail!");
+        } else {
+            System.out.println("person check age succ!");
+            return true;
+        }
+    }
+}
+~~~~~~~~~~
+## 注册RPC服务端接口
+在[rpc-invoke-config-server.xml](https://github.com/tang-jie/NettyRPC/blob/master/src/main/resources/rpc-invoke-config-server.xml)配置文件中加入nettyrpc:service标签。
+* id表示服务标识。
+* interfaceName表示对应服务接口。
+* ref表示对应的服务实现。
+
+## 注册RPC服务器
+在[rpc-invoke-config-server.xml](https://github.com/tang-jie/NettyRPC/blob/master/src/main/resources/rpc-invoke-config-server.xml)配置文件中加入nettyrpc:registry标签。
+* id表示RPC服务器标识。
+* ipAddr表示RPC服务器ip地址及端口。
+* echoApiPort表示RPC服务端的服务能力展示开放端口。
+* protocol表示RPC服务端和客户端通信的序列化协议类型，目前支持的有：JDKSERIALIZE、KRYOSERIALIZE、HESSIANSERIALIZE、PROTOSTUFFSERIALIZE。其分别对应JDK原生序列化协议、kryo序列化协议、hessian序列化协议、protostuff序列化协议。
+默认protostuff序列化协议。
+* 在生产环境部署运行，不建议使用JDKSERIALIZE方式，具体原因可以查看本人的NettyRPC博客文章分析。
+
+## 修改RPC服务端ip地址和端口参数
+对应配置文件为：[rpc-server.properties](https://github.com/tang-jie/NettyRPC/blob/master/src/main/resources/rpc-server.properties)。
+* rpc.server.addr表示服务端的ip地址和端口。
+* rpc.server.echo.api.port表示服务端的服务能力展示开放端口。
+
+## 定义RPC服务引用
+在[rpc-invoke-config-client.xml](https://github.com/tang-jie/NettyRPC/blob/master/src/test/resources/rpc-invoke-config-client.xml)配置文件加入nettyrpc:reference标签。
+* id表示引用服务标识。
+* interfaceName标识引用服务接口。
+* protocol表示RPC服务端和客户端通信的序列化协议类型，注意要和[rpc-invoke-config-server.xml](https://github.com/tang-jie/NettyRPC/blob/master/src/main/resources/rpc-invoke-config-server.xml)中定义的序列化协议类型一致，否则会序列化、反序列化失败。
+* ipAddr表示RPC服务器ip地址及端口。
+
+## 编写RPC服务客户端
+~~~~~~~~~~java
+package com.newlandframework.test;
+
+import com.newlandframework.rpc.services.PersonManage;
+import com.newlandframework.rpc.services.pojo.Person;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+
+public class PojoCallTest {
+    public static void main(String[] args) {
+        ClassPathXmlApplicationContext context = new ClassPathXmlApplicationContext("classpath:rpc-invoke-config-client.xml");
+
+        PersonManage manage = (PersonManage) context.getBean("personManage");
+
+        Person p = new Person();
+        p.setId(20150811);
+        p.setName("XiaoHaoBaby");
+        p.setAge(1);
+
+        int result = manage.save(p);
+
+        manage.query(p);
+
+        System.out.println("call pojo rpc result:" + result);
+
+        context.destroy();
+    }
+}
+~~~~~~~~~~
+## 启动RPC服务端
+运行[RpcServerStarter.java](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/boot/RpcServerStarter.java)，注意：RPC服务器必须先启动，这样RPC客户端才能访问。
+
+## 运行RPC客户端
+* 把上述RPC服务客户端代码，重命名为[PojoCallTest.java](https://github.com/tang-jie/NettyRPC/blob/master/src/test/java/com/newlandframework/test/PojoCallTest.java)。如果一切顺利，RPC客户端控制台上会返回并打印执行结果。
+* 值得注意的是，如果RPC服务端抛出异常，RPC客户端要通过[InvokeModuleException](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/exception/InvokeModuleException.java)进行捕获。
+具体样例可以参考代码：[PojoCallErrorTest.java](https://github.com/tang-jie/NettyRPC/blob/master/src/test/java/com/newlandframework/test/PojoCallErrorTest.java)。
+
+----------
+
+# 服务过滤器
+RPC服务端可以对客户端的服务进行过滤，具体是通过nettyrpc:service标签的filter属性完成的。
+* 这个属性是可选的，默认是不对RPC服务进行过滤处理的。具体的过滤器要实现[Filter](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/filter/Filter.java)接口定义的方法，NettyRPC内置了一个适配过滤器[SimpleFilter](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/filter/support/SimpleFilter.java)，你可以在此基础上进行二次开发。
+* 注意：[Filter](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/filter/Filter.java)接口定义的before方法是在对应RPC服务方法运行之前执行，所以如果before方法返回false，RPC服务端会拒绝执行对应的RPC服务方法。如果before返回true，则会执行RPC服务方法，执行成功之后，再执行[Filter](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/filter/Filter.java)定义的after方法。
+* 被RPC服务端过滤拦截的方法，会抛出[RejectResponeException](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/exception/RejectResponeException.java)异常，RPC客户端可以进行捕获处理。
+* 具体样例代码参考：[RpcFilterTest.java](https://github.com/tang-jie/NettyRPC/blob/master/src/test/java/com/newlandframework/test/RpcFilterTest.java)。
+
+----------
+
+# 服务异步并行加载回调
+RPC服务器上面注册的服务，如果执行了非常耗时的操作，RPC客户端如果串行调用的话，效率可想而知。
+* NettyRPC提供了一种调度能力：异步并行加载。可以并行的调用若干RPC服务，异步返回执行结果。这个对于要提高客户端吞吐量，减少响应等待时间，提供了一种解决手段。
+* 具体代码样例参考：[AsyncRpcCallTest.java](https://github.com/tang-jie/NettyRPC/blob/master/src/test/java/com/newlandframework/test/AsyncRpcCallTest.java)。客户端调用了3个RPC服务，每个服务耗时3s，如果串行调用要耗时9s。通过并行加载，一次RPC请求的耗时响应时间等于最长的请求链的响应时间。主要是通过cglib构造mock对象，当RPC客户端需要获取真实的数据的时候，会阻塞等待至服务端执行结果返回，利用调度线程池进行并行加速处理，从而使调用等待和并行加速达到一个平衡点，整个过程透明完成。
+* 值得一提的是，如果RPC服务端运行的时候抛出异常，并行加载的时候会捕获到：[AsyncCallException](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/exception/AsyncCallException.java)异常，具体样例代码可以看这里：[AsyncRpcCallErrorTest.java](https://github.com/tang-jie/NettyRPC/blob/master/src/test/java/com/newlandframework/test/AsyncRpcCallErrorTest.java)。
+
+----------
+
+# 服务开放能力列表展示
+* RPC服务端集成了一个能力：可以通过浏览器输入http://ip地址:18886/NettyRPC.html 进行查看目前RPC服务端已经具备的服务能力。
+* 接口能力展现功能模块部署在服务端的18886端口上。
+
+----------
+
+# 轻量级Java解释器
+NettyRPC服务端可以解释执行客户端的Java代码，这样可以把它当做一种轻量级的Java解释器来用。
+* 默认实现是将客户端的Java Source，调用tools.jar里面的Javac API进行动态编译，缓冲编译后的字节码反射得到运行实例。使得解释速度接近java静态编译的速度。
+* 提供了一种新的视角，某种程度上可以让NettyRPC完成许多有意思的事情，比如：服务端运行时参数的监控、服务端的流控处理、日志的动态打印、数据的脱敏等等。可以尽情的发挥自己的想象能力。
+* RPC服务器同样也可以监控拦截这些热加载的对象，通过ASM渲染增强字节码，你可以通过[Interceptor](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/compiler/intercept/Interceptor.java)接口来加入你的拦截逻辑。NettyRPC框架内置了一个拦截适配器：[SimpleMethodInterceptor](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/compiler/intercept/SimpleMethodInterceptor.java)，来默认拦截这些热加载的对象的方法。
+* 具体的代码参考：[RpcServerAccessTest.java](https://github.com/tang-jie/NettyRPC/blob/master/src/test/java/com/newlandframework/test/RpcServerAccessTest.java)。
+
+----------
+
+# JDBC服务集成
+NettyRPC还可以通过spring容器，无缝地通过JDBC和数据库进行服务集成。理论上，所有spring容器支持的用法，NettyRPC都支持。NettyRPC和JDBC集成可以达到类似fast-cgi服务的使用效果。
+具体可以参考代码：
+* 服务端：[NettyRpcJdbcServerTest.java](https://github.com/tang-jie/NettyRPC/blob/master/src/test/java/com/newlandframework/test/jdbc/NettyRpcJdbcServerTest.java)。
+* 客户端：[NettyRpcJdbcClientTest.java](https://github.com/tang-jie/NettyRPC/blob/master/src/test/java/com/newlandframework/test/jdbc/NettyRpcJdbcClientTest.java)、[NettyRpcJdbcClientErrorTest.java](https://github.com/tang-jie/NettyRPC/blob/master/src/test/java/com/newlandframework/test/jdbc/NettyRpcJdbcClientErrorTest.java)。
+
+----------
+
+# JMX监控集成
+这个功能点目前分析摸索中，后续计划可以监控RPC服务器上面所有服务的运行时参数（调用次数、调用时长、最大调用时长、平均耗时、拦截次数）、动态调整运行时服务端关键参数的能力等等。
+
+
