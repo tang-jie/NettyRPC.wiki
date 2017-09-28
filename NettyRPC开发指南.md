@@ -1,5 +1,6 @@
 # NettyRPC之HelloWorld！
 ## 定义RPC服务端接口
+新建文件名为[PersonManage.java](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/services/PersonManage.java)的java代码文件。
 ~~~~~~~~~~java
 package com.newlandframework.rpc.services;
 
@@ -16,6 +17,7 @@ public interface PersonManage {
 }
 ~~~~~~~~~~
 ## 实现RPC服务端接口
+新建文件名为[PersonManageImpl.java](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/services/impl/PersonManageImpl.java)的java代码文件。
 ~~~~~~~~~~java
 package com.newlandframework.rpc.services.impl;
 
@@ -80,6 +82,7 @@ public class PersonManageImpl implements PersonManage {
 * ipAddr表示RPC服务器ip地址及端口。
 
 ## 编写RPC服务客户端
+新建文件名为[PojoCallTest.java](https://github.com/tang-jie/NettyRPC/blob/master/src/test/java/com/newlandframework/test/PojoCallTest.java)的java代码文件。
 ~~~~~~~~~~java
 package com.newlandframework.test;
 
@@ -109,10 +112,10 @@ public class PojoCallTest {
 }
 ~~~~~~~~~~
 ## 启动RPC服务端
-运行[RpcServerStarter.java](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/boot/RpcServerStarter.java)，注意：RPC服务器必须先启动，这样RPC客户端才能访问。
+运行[RpcServerStarter.java](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/boot/RpcServerStarter.java)，启动NettyRPC服务器。注意：RPC服务器必须先启动，这样RPC客户端才能访问。
 
 ## 运行RPC客户端
-* 把上述RPC服务客户端代码，重命名为[PojoCallTest.java](https://github.com/tang-jie/NettyRPC/blob/master/src/test/java/com/newlandframework/test/PojoCallTest.java)。如果一切顺利，RPC客户端控制台上会返回并打印执行结果。
+* 把上述RPC服务客户端代码[PojoCallTest.java](https://github.com/tang-jie/NettyRPC/blob/master/src/test/java/com/newlandframework/test/PojoCallTest.java)，运行一下。如果一切顺利，RPC客户端控制台上会返回并打印执行结果。
 * 值得注意的是，如果RPC服务端抛出异常，RPC客户端要通过[InvokeModuleException](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/exception/InvokeModuleException.java)进行捕获。
 具体样例可以参考代码：[PojoCallErrorTest.java](https://github.com/tang-jie/NettyRPC/blob/master/src/test/java/com/newlandframework/test/PojoCallErrorTest.java)。
 
@@ -136,7 +139,7 @@ RPC服务器上面注册的服务，如果执行了非常耗时的操作，RPC�
 ----------
 
 # 服务开放能力列表展示
-* RPC服务端集成了一个能力：可以通过浏览器输入http://ip地址:18886/NettyRPC.html 进行查看目前RPC服务端已经具备的服务能力。
+* RPC服务端集成了一个能力：可以通过浏览器输入：http://ip地址:18886/NettyRPC.html 可以查看目前RPC服务端已经具备的服务能力。
 * 接口能力展现功能模块部署在服务端的18886端口上。
 
 ----------
@@ -151,7 +154,7 @@ NettyRPC服务端可以解释执行客户端的Java代码，这样可以把它�
 ----------
 
 # JDBC服务集成
-NettyRPC还可以通过spring容器，无缝地通过JDBC和数据库进行服务集成。理论上，所有spring容器支持的用法，NettyRPC都支持。NettyRPC和JDBC集成可以达到类似fast-cgi服务的使用效果。
+NettyRPC还可以借助spring容器，无缝地通过JDBC和数据库进行服务集成。理论上，所有spring容器支持的用法，NettyRPC都支持。NettyRPC和JDBC集成可以达到类似fast-cgi服务的使用效果。
 具体可以参考代码：
 * 服务端：[NettyRpcJdbcServerTest.java](https://github.com/tang-jie/NettyRPC/blob/master/src/test/java/com/newlandframework/test/jdbc/NettyRpcJdbcServerTest.java)。
 * 客户端：[NettyRpcJdbcClientTest.java](https://github.com/tang-jie/NettyRPC/blob/master/src/test/java/com/newlandframework/test/jdbc/NettyRpcJdbcClientTest.java)、[NettyRpcJdbcClientErrorTest.java](https://github.com/tang-jie/NettyRPC/blob/master/src/test/java/com/newlandframework/test/jdbc/NettyRpcJdbcClientErrorTest.java)。
@@ -159,7 +162,7 @@ NettyRPC还可以通过spring容器，无缝地通过JDBC和数据库进行服�
 ----------
 
 # 未来计划
-* JMX监控集成。这个功能点目前分析摸索中，后续计划可以监控RPC服务器上面所有服务的运行时参数（调用次数、调用时长、最大调用时长、平均耗时、拦截次数）、动态调整运行时服务端关键参数的能力等等。
+* JMX监控集成。这个功能点目前分析摸索中，后续计划可以监控RPC服务器上面所有服务的运行时参数（服务调用次数、服务调用时长、服务最大调用时长、服务平均耗时、服务拦截次数）、动态调整运行时服务端关键参数的能力等等。
 * NettyRPC还可以和zookeeper这样的分布式应用协调服务整合，开发分布式rpc的功能模块。
 
 
