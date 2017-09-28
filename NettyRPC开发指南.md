@@ -55,31 +55,42 @@ public class PersonManageImpl implements PersonManage {
 }
 ~~~~~~~~~~
 ## 注册RPC服务端接口
-在[rpc-invoke-config-server.xml](https://github.com/tang-jie/NettyRPC/blob/master/src/main/resources/rpc-invoke-config-server.xml)配置文件中加入nettyrpc:service标签。
-* id表示服务标识。
-* interfaceName表示对应服务接口。
-* ref表示对应的服务实现。
+在[rpc-invoke-config-server.xml](https://github.com/tang-jie/NettyRPC/blob/master/src/main/resources/rpc-invoke-config-server.xml)配置文件中加入`nettyrpc:service`标签。
+
+  |属性名称|属性说明|
+  |---|---|
+  |id|对应服务标识|
+  |interfaceName|对应服务接口|
+  |ref|对应服务实现|
 
 ## 注册RPC服务器
-在[rpc-invoke-config-server.xml](https://github.com/tang-jie/NettyRPC/blob/master/src/main/resources/rpc-invoke-config-server.xml)配置文件中加入nettyrpc:registry标签。
-* id表示RPC服务器标识。
-* ipAddr表示RPC服务器ip地址及端口。
-* echoApiPort表示RPC服务端的服务能力展示开放端口。
-* protocol表示RPC服务端和客户端通信的序列化协议类型，目前支持的有：JDKSERIALIZE、KRYOSERIALIZE、HESSIANSERIALIZE、PROTOSTUFFSERIALIZE。其分别对应JDK原生序列化协议、kryo序列化协议、hessian序列化协议、protostuff序列化协议。
-默认protostuff序列化协议。
-* 在生产环境部署运行，不建议使用JDKSERIALIZE方式，具体原因可以查看本人的NettyRPC博客文章分析。
+在[rpc-invoke-config-server.xml](https://github.com/tang-jie/NettyRPC/blob/master/src/main/resources/rpc-invoke-config-server.xml)配置文件中加入`nettyrpc:registry`标签。
+
+
+|属性名称|属性说明|
+|---|---|
+|id|RPC服务器标识|
+|ipAddr|RPC服务器ip地址及端口|
+|echoApiPort|RPC服务端服务能力展示开放端口|
+|protocol|RPC服务端和客户端通信的序列化协议类型<br>目前支持的有：`JDKSERIALIZE`、`KRYOSERIALIZE`、`HESSIANSERIALIZE`、`PROTOSTUFFSERIALIZE`。其分别对应JDK原生序列化协议、kryo序列化协议、hessian序列化协议、protostuff序列化协议。默认protostuff序列化协议。<br>在生产环境部署运行，不建议使用JDKSERIALIZE方式，具体原因可以查看本人的NettyRPC博客文章分析。|
 
 ## 修改RPC服务端ip地址和端口参数
 对应配置文件为：[rpc-server.properties](https://github.com/tang-jie/NettyRPC/blob/master/src/main/resources/rpc-server.properties)。
-* rpc.server.addr表示服务端的ip地址和端口。
-* rpc.server.echo.api.port表示服务端的服务能力展示开放端口。
+
+|属性名称|属性说明|
+|---|---|
+|rpc.server.addr|服务端的ip地址和端口|
+|rpc.server.echo.api.port|服务端的服务能力展示开放端口|
 
 ## 定义RPC服务引用
-在[rpc-invoke-config-client.xml](https://github.com/tang-jie/NettyRPC/blob/master/src/test/resources/rpc-invoke-config-client.xml)配置文件加入nettyrpc:reference标签。
-* id表示引用服务标识。
-* interfaceName标识引用服务接口。
-* protocol表示RPC服务端和客户端通信的序列化协议类型，注意要和[rpc-invoke-config-server.xml](https://github.com/tang-jie/NettyRPC/blob/master/src/main/resources/rpc-invoke-config-server.xml)中定义的序列化协议类型一致，否则会序列化、反序列化失败。
-* ipAddr表示RPC服务器ip地址及端口。
+在[rpc-invoke-config-client.xml](https://github.com/tang-jie/NettyRPC/blob/master/src/test/resources/rpc-invoke-config-client.xml)配置文件加入`nettyrpc:reference`标签。
+
+|属性名称|属性说明|
+|---|---|
+|id|引用服务标识|
+|interfaceName|引用服务接口|
+|protocol|RPC服务端和客户端通信的序列化协议类型<br>注意要和[rpc-invoke-config-server.xml](https://github.com/tang-jie/NettyRPC/blob/master/src/main/resources/rpc-invoke-config-server.xml)中定义的序列化协议类型一致，否则会序列化、反序列化失败。|
+|ipAddr|RPC服务器ip地址及端口|
 
 ## 编写RPC服务客户端
 新建文件名为[PojoCallTest.java](https://github.com/tang-jie/NettyRPC/blob/master/src/test/java/com/newlandframework/test/PojoCallTest.java)的java代码文件。
