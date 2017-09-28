@@ -72,7 +72,7 @@ public class PersonManageImpl implements PersonManage {
 |id|RPC服务器标识|
 |ipAddr|RPC服务器ip地址及端口|
 |echoApiPort|RPC服务端服务能力展示开放端口|
-|protocol|RPC服务端和客户端通信的序列化协议类型<br>目前支持的有：`JDKSERIALIZE`、`KRYOSERIALIZE`、`HESSIANSERIALIZE`、`PROTOSTUFFSERIALIZE`。其分别对应JDK原生序列化协议、kryo序列化协议、hessian序列化协议、protostuff序列化协议。默认protostuff序列化协议。<br>在生产环境部署运行，不建议使用JDKSERIALIZE方式，具体原因可以查看本人的NettyRPC博客文章分析。|
+|protocol|RPC服务端和客户端通信的序列化协议类型<br>目前支持的有：`JDKSERIALIZE、KRYOSERIALIZE、HESSIANSERIALIZE、PROTOSTUFFSERIALIZE`。<br>其分别对应JDK原生序列化协议、kryo序列化协议、hessian序列化协议、protostuff序列化协议。<br>默认protostuff序列化协议。<br>在生产环境部署运行，不建议使用JDKSERIALIZE方式，具体原因可以查看本人的NettyRPC博客文章分析。|
 
 ## 修改RPC服务端ip地址和端口参数
 对应配置文件为：[rpc-server.properties](https://github.com/tang-jie/NettyRPC/blob/master/src/main/resources/rpc-server.properties)。
