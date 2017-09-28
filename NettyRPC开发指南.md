@@ -57,11 +57,12 @@ public class PersonManageImpl implements PersonManage {
 ## 注册RPC服务端接口
 在[rpc-invoke-config-server.xml](https://github.com/tang-jie/NettyRPC/blob/master/src/main/resources/rpc-invoke-config-server.xml)配置文件中加入`nettyrpc:service`标签。
 
-  |属性名称|属性说明|
-  |---|---|
-  |id|对应服务标识|
-  |interfaceName|对应服务接口|
-  |ref|对应服务实现|
+|属性名称|属性说明|
+|---|---|
+|id|对应服务标识|
+|interfaceName|对应服务接口|
+|ref|对应服务实现|
+|filter|对应服务的过滤器。详见本文的`服务过滤器`章节。|
 
 ## 注册RPC服务器
 在[rpc-invoke-config-server.xml](https://github.com/tang-jie/NettyRPC/blob/master/src/main/resources/rpc-invoke-config-server.xml)配置文件中加入`nettyrpc:registry`标签。
@@ -103,7 +104,8 @@ import org.springframework.context.support.ClassPathXmlApplicationContext;
 
 public class PojoCallTest {
     public static void main(String[] args) {
-        ClassPathXmlApplicationContext context = new ClassPathXmlApplicationContext("classpath:rpc-invoke-config-client.xml");
+        ClassPathXmlApplicationContext context = 
+             new ClassPathXmlApplicationContext("classpath:rpc-invoke-config-client.xml");
 
         PersonManage manage = (PersonManage) context.getBean("personManage");
 
@@ -133,7 +135,7 @@ public class PojoCallTest {
 ----------
 
 # 服务过滤器
-RPC服务端可以对客户端的服务进行过滤，具体是通过nettyrpc:service标签的filter属性完成的。
+RPC服务端可以对客户端的服务进行过滤，具体是通过`nettyrpc:service`标签的filter属性完成的。
 * 这个属性是可选的，默认是不对RPC服务进行过滤处理的。具体的过滤器要实现[Filter](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/filter/Filter.java)接口定义的方法，NettyRPC内置了一个适配过滤器[SimpleFilter](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/filter/support/SimpleFilter.java)，你可以在此基础上进行二次开发。
 * 注意：[Filter](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/filter/Filter.java)接口定义的before方法是在对应RPC服务方法运行之前执行，所以如果before方法返回false，RPC服务端会拒绝执行对应的RPC服务方法。如果before返回true，则会执行RPC服务方法，执行成功之后，再执行[Filter](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/filter/Filter.java)定义的after方法。
 * 被RPC服务端过滤拦截的方法，会抛出[RejectResponeException](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/exception/RejectResponeException.java)异常，RPC客户端可以进行捕获处理。
