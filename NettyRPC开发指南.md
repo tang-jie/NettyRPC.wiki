@@ -135,7 +135,7 @@ public class PojoCallTest {
 ----------
 
 # 服务过滤器
-RPC服务端可以对客户端的服务进行过滤，具体是通过`nettyrpc:service`标签的filter属性完成的。
+RPC服务端可以对客户端的服务进行过滤，具体是通过`nettyrpc:service`标签的`filter`属性完成的。
 * 这个属性是可选的，默认是不对RPC服务进行过滤处理的。具体的过滤器要实现[Filter](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/filter/Filter.java)接口定义的方法，NettyRPC内置了一个适配过滤器[SimpleFilter](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/filter/support/SimpleFilter.java)，你可以在此基础上进行二次开发。
 * 注意：[Filter](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/filter/Filter.java)接口定义的before方法是在对应RPC服务方法运行之前执行，所以如果before方法返回false，RPC服务端会拒绝执行对应的RPC服务方法。如果before返回true，则会执行RPC服务方法，执行成功之后，再执行[Filter](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/filter/Filter.java)定义的after方法。
 * 被RPC服务端过滤拦截的方法，会抛出[RejectResponeException](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/exception/RejectResponeException.java)异常，RPC客户端可以进行捕获处理。
@@ -152,8 +152,11 @@ RPC服务器上面注册的服务，如果执行了非常耗时的操作，RPC�
 ----------
 
 # 服务开放能力列表展示
-* RPC服务端集成了一个能力：可以通过浏览器输入：http://ip地址:18886/NettyRPC.html 可以查看目前RPC服务端已经具备的服务能力。
-* 接口能力展现功能模块部署在服务端的18886端口上。
+* RPC服务端集成了一个能力，可以通过浏览器输入：http://ip地址:18886/NettyRPC.html 可以查看目前RPC服务端已经具备的服务能力。
+* 接口能力展现功能模块部署在服务端的18886端口上，在NettyRPC启动的时候，终端控制台上会输出URL地址信息：
+![NettyRPC-EchoURL](https://github.com/tang-jie/NettyRPC/blob/master/docs/echo-api-1.jpg)
+* 在浏览器中输入上述URL地址，查询展示如下：
+![NettyRPC-ServicesShow](https://github.com/tang-jie/NettyRPC/blob/master/docs/echo-api-2.jpg)
 
 ----------
 
@@ -168,14 +171,31 @@ NettyRPC服务端可以解释执行客户端的Java代码，这样可以把它�
 
 # JDBC服务集成
 NettyRPC还可以借助spring容器，无缝地通过JDBC和数据库进行服务集成。理论上，所有spring容器支持的用法，NettyRPC都支持。NettyRPC和JDBC集成可以达到类似fast-cgi服务的使用效果。
-具体可以参考代码：
+具体可以参考代码（基于oracle）：
 * 服务端：[NettyRpcJdbcServerTest.java](https://github.com/tang-jie/NettyRPC/blob/master/src/test/java/com/newlandframework/test/jdbc/NettyRpcJdbcServerTest.java)。
 * 客户端：[NettyRpcJdbcClientTest.java](https://github.com/tang-jie/NettyRPC/blob/master/src/test/java/com/newlandframework/test/jdbc/NettyRpcJdbcClientTest.java)、[NettyRpcJdbcClientErrorTest.java](https://github.com/tang-jie/NettyRPC/blob/master/src/test/java/com/newlandframework/test/jdbc/NettyRpcJdbcClientErrorTest.java)。
 
 ----------
 
-# 未来计划
-* JMX监控集成。这个功能点目前分析摸索中，后续计划可以监控RPC服务器上面所有服务的运行时参数（服务调用次数、服务调用时长、服务最大调用时长、服务平均耗时、服务拦截次数）、动态调整运行时服务端关键参数的能力等等。
-* NettyRPC还可以和zookeeper这样的分布式应用协调服务整合，开发分布式rpc的功能模块。
+# JMX（Java Management Extensions）监控集成
+NettyRPC的服务端，可以通过JMX，对外暴露服务端模块调用情况的实时运行数据，从而更加直观地对服务端模块的调用情况、业务瓶颈、故障监控等维度进行客观分析评估。
+* 是否开启JMX监控，可以通过环境变量：nettyrpc-jmx-invoke-metrics来控制。其中0表示关闭JMX监控，非0表示打开JMX监控。默认开启。
+* 如果开启JMX监控，NettyRPC启动的时候，终端控制台上，会打印JMX URL信息：service:jmx:rmi:///jndi/rmi://10.1.8.5:1098/NettyRPCServer。
+* 启动信息输出如下：
+![NettyRPC-JMX](https://github.com/tang-jie/NettyRPC/blob/master/docs/NettyRPC-Start.jpg)
+* 通过jconsole输入远程进程的JMX URL地址，就可以监控观察NettyRPC服务端的实时调用运行参数，涵盖维度有：调用次数、调用成功次数、调用失败次数、过滤拦截次数、调用时长、调用最大时长、调用最小时长、错误明细、最后一次错误发生的时间、调用时长统计数组区间。
+* 除了通过jconsole，你还可以自行开发定制自己的第三方的监控应用，可以通过JMX接口和NettyRPC取得待监控的通信数据。
 
+----------
+
+# 未来计划
+* NettyRPC还可以和zookeeper这样的分布式应用协调服务整合，开发分布式rpc的功能模块。
+* 也许还有其它功能模块，待研究补充，敬请期待。
+
+----------
+
+# 写在最后
+* 本人技术水平有限，在代码中，难免有不足和疏漏、甚至是bug。欢迎开源爱好者在github上，提issues进行反馈，我会进行分析评估，尽快给出答复，共同维护好这个开源项目。
+
+----------
 
