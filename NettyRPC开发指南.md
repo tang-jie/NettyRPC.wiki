@@ -177,14 +177,14 @@ NettyRPC还可以借助spring容器，无缝地通过JDBC和数据库进行服�
 
 ----------
 
-# JMX（Java Management Extensions）监控集成
+# JMX监控集成
 NettyRPC的服务端，可以通过JMX，对外暴露服务端模块调用情况的实时运行数据，从而更加直观地对服务端模块的调用情况、业务瓶颈、故障监控等维度进行客观分析评估。
 * 是否开启JMX监控，可以通过环境变量：nettyrpc-jmx-invoke-metrics来控制。其中0表示关闭JMX监控，非0表示打开JMX监控。默认开启。
 * 如果开启JMX监控，NettyRPC启动的时候，终端控制台上，会打印JMX URL信息：service:jmx:rmi:///jndi/rmi://10.1.8.5:1098/NettyRPCServer。
 * 启动信息输出如下：
 ![NettyRPC-JMX](https://github.com/tang-jie/NettyRPC/blob/master/docs/NettyRPC-Start.jpg)
 * 通过jconsole输入远程进程的JMX URL地址，就可以监控观察NettyRPC服务端的实时调用运行参数，涵盖维度有：调用次数、调用成功次数、调用失败次数、过滤拦截次数、调用时长、调用最大时长、调用最小时长、错误明细、最后一次错误发生的时间、调用时长统计数组区间。
-* 除了通过jconsole，你还可以自行开发定制自己的第三方的监控应用，可以通过JMX接口和NettyRPC取得待监控的通信数据。
+* 除了通过jconsole，你还可以自行开发定制自己的第三方的监控应用，可以通过JMX接口和NettyRPC通信，获取服务实时调用的监控数据信息。
 
 ----------
 
