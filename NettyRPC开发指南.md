@@ -188,6 +188,13 @@ NettyRPC的服务端，可以通过JMX，对外暴露服务端模块调用情况
 
 ----------
 
+# RPC调用超时处理
+NettyRPC的客户端，针对调用超时的情况，会抛出[InvokeTimeoutException](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/exception/InvokeTimeoutException.java)异常，你可以通过捕获这个异常，处理RPC调用超时的场景。
+* 同步RPC调用超时的情况：NettyRPC默认的超时时间为30s，你可以通过设定环境变量nettyrpc.default.msg.timeout来进行修改。同步调用超时处理的例子可以参考：[PojoTimeoutCallTest.java](https://github.com/tang-jie/NettyRPC/blob/master/src/test/java/com/newlandframework/test/PojoTimeoutCallTest.java)。
+* 异步RPC调用超时的情况：NettyRPC默认的超时时间为60s，你可以通过设定环境变量nettyrpc.default.asyncmsg.timeout来进行修改。异步调用超时处理的例子可以参考：[AsyncRpcTimeoutCallTest.java](https://github.com/tang-jie/NettyRPC/blob/master/src/test/java/com/newlandframework/test/AsyncRpcTimeoutCallTest.java)。
+
+----------
+
 # 未来计划
 * NettyRPC还可以和zookeeper这样的分布式应用协调服务整合，开发分布式rpc的功能模块。
 * 也许还有其它功能模块，待研究补充，敬请期待。
