@@ -195,6 +195,16 @@ NettyRPC的客户端，针对调用超时的情况，会抛出[InvokeTimeoutExce
 
 ----------
 
+# 内置RPC模块调用监控HTTP服务器
+* 利用JMX接口，从NettyRPC服务端获取模块调用的监控数据。
+* 在环境变量nettyrpc.jmx.invoke.metrics为1的前提下，在浏览器输入URL：http://ip地址:18886/NettyRPC.html/metrics。
+* 浏览器上显示NettyRPC监控指标界面：
+![NettyRPC-Metrics](https://github.com/tang-jie/NettyRPC/blob/master/docs/NettyRPC-Metrics.jpg)
+即可查看NettyRPC系统模块间的调用统计情况。
+* 可以按F5刷新统计界面，查看最新的统计指标。
+
+----------
+
 # 未来计划
 * NettyRPC还可以和zookeeper这样的分布式应用协调服务整合，开发分布式rpc的功能模块。
 * 也许还有其它功能模块，待研究补充，敬请期待。
