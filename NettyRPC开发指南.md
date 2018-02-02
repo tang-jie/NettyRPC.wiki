@@ -205,6 +205,18 @@ NettyRPC的客户端，针对调用超时的情况，会抛出[InvokeTimeoutExce
 
 ----------
 
+# RPC请求链式处理
+* 通过监听器链和过滤器链，可以对RPC客户端请求进行过滤和监听。具体调用流程图如下所示：
+![NettyRPC-Chain](https://github.com/tang-jie/NettyRPC/blob/master/docs/chain.jpg)
+* 注意链式过滤器（ChainFilter）和过滤器（Filter）的区别：链式过滤器（ChainFilter）主要对RPC请求进行过滤筛选，并且可以对请求的数据进行适当加工处理；过滤器（Filter）这里更准确的叫法应该叫“拦截器”，它可以拦截RPC请求，最终决定是否触发NettyRPC服务端的响应调用。
+* 新增链式过滤器必须实现[ChainFilter](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/filter/ChainFilter.java)接口，目前NettyRPC已经内置了两个链式过滤器，分别是：[ClassLoaderChainFilter](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/filter/support/ClassLoaderChainFilter.java)、[EchoChainFilter](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/filter/support/EchoChainFilter.java)。
+* 新增链式监听器必须实现[ModuleListener](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/listener/ModuleListener.java)接口，目前NettyRPC已经内置了一个链式监听器适配器：[ModuleListenerAdapter](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/listener/support/ModuleListenerAdapter.java)。
+* 最终把实现的链式过滤器、链式监听器注入spring的运行上下文，具体配置可以看这里：[rpc-invoke-config-server.xml](https://github.com/tang-jie/NettyRPC/blob/master/src/main/resources/rpc-invoke-config-server.xml)。
+* 链式过滤器包装类[ModuleFilterChainWrapper](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/filter/ModuleFilterChainWrapper.java)的filters属性注入链式过滤器队列。
+* 链式监听器包装类[ModuleListenerChainWrapper](https://github.com/tang-jie/NettyRPC/blob/master/src/main/java/com/newlandframework/rpc/listener/ModuleListenerChainWrapper.java)的listeners属性注入链式监听器队列。
+
+----------
+
 # 未来计划
 * NettyRPC还可以和zookeeper这样的分布式应用协调服务整合，开发分布式rpc的功能模块。
 * 也许还有其它功能模块，待研究补充，敬请期待。
